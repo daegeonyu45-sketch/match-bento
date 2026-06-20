@@ -1,0 +1,529 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Match Bento</title>
+  <style>
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    :root {
+      --bg: #f2f2f7;
+      --surface: #ffffff;
+      --text: #1c1c1e;
+      --text-secondary: #8e8e93;
+      --accent: #34c759;
+      --accent-dark: #248a3d;
+      --border: rgba(0, 0, 0, 0.06);
+      --shadow: 0 2px 12px rgba(0, 0, 0, 0.06);
+      --shadow-sm: 0 1px 4px rgba(0, 0, 0, 0.04);
+      --radius: 16px;
+      --radius-sm: 12px;
+      --header-h: 52px;
+      --tabbar-h: 56px;
+      --safe-bottom: env(safe-area-inset-bottom, 0px);
+    }
+
+    html {
+      -webkit-text-size-adjust: 100%;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      background: #e5e5ea;
+      color: var(--text);
+      line-height: 1.5;
+      min-height: 100dvh;
+    }
+
+    /* ── App Shell ── */
+    .app {
+      max-width: 480px;
+      margin: 0 auto;
+      min-height: 100dvh;
+      background: var(--bg);
+      display: flex;
+      flex-direction: column;
+      position: relative;
+      box-shadow: 0 0 40px rgba(0, 0, 0, 0.08);
+    }
+
+    /* ── Header ── */
+    .header {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      height: var(--header-h);
+      background: rgba(255, 255, 255, 0.92);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 0 20px;
+    }
+
+    .logo {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 18px;
+      font-weight: 700;
+      letter-spacing: -0.3px;
+    }
+
+    .logo-icon {
+      width: 28px;
+      height: 28px;
+      background: linear-gradient(135deg, var(--accent) 0%, #30d158 100%);
+      border-radius: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 14px;
+      box-shadow: 0 2px 6px rgba(52, 199, 89, 0.35);
+    }
+
+    .logo-text {
+      background: linear-gradient(135deg, var(--text) 0%, #3a3a3c 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    /* ── Tab Bar ── */
+    .tabbar {
+      position: sticky;
+      top: var(--header-h);
+      z-index: 99;
+      height: var(--tabbar-h);
+      background: rgba(255, 255, 255, 0.95);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+      display: flex;
+    }
+
+    .tab-btn {
+      flex: 1;
+      border: none;
+      background: none;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+      padding: 8px 4px;
+      color: var(--text-secondary);
+      font-size: 11px;
+      font-weight: 500;
+      transition: color 0.2s;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    .tab-btn .tab-icon {
+      font-size: 20px;
+      line-height: 1;
+      transition: transform 0.2s;
+    }
+
+    .tab-btn.active {
+      color: var(--accent-dark);
+      font-weight: 600;
+    }
+
+    .tab-btn.active .tab-icon {
+      transform: scale(1.1);
+    }
+
+    .tab-btn:active {
+      opacity: 0.7;
+    }
+
+    /* ── Main Content ── */
+    .main {
+      flex: 1;
+      overflow-y: auto;
+      padding-bottom: calc(20px + var(--safe-bottom));
+    }
+
+    .screen {
+      display: none;
+      padding: 20px 16px;
+      animation: fadeIn 0.25s ease;
+    }
+
+    .screen.active {
+      display: block;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    /* ── Shared Components ── */
+    .section-title {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text-secondary);
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      margin-bottom: 10px;
+      padding-left: 2px;
+    }
+
+    .card {
+      background: var(--surface);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow-sm);
+      border: 1px solid var(--border);
+    }
+
+    /* ── Home Screen ── */
+    .quote-card {
+      padding: 18px 20px;
+      margin-bottom: 24px;
+      background: linear-gradient(135deg, #ffffff 0%, #f9fff9 100%);
+      border-left: 4px solid var(--accent);
+    }
+
+    .quote-label {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--accent-dark);
+      letter-spacing: 0.8px;
+      text-transform: uppercase;
+      margin-bottom: 6px;
+    }
+
+    .quote-text {
+      font-size: 16px;
+      font-weight: 600;
+      color: var(--text);
+      line-height: 1.45;
+    }
+
+    .quote-emoji {
+      font-size: 22px;
+      margin-bottom: 4px;
+    }
+
+    /* Stats row */
+    .stats-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      margin-bottom: 28px;
+    }
+
+    .stat-card {
+      padding: 16px 18px;
+      text-align: center;
+    }
+
+    .stat-value {
+      font-size: 32px;
+      font-weight: 800;
+      color: var(--text);
+      letter-spacing: -1px;
+      line-height: 1.1;
+    }
+
+    .stat-value .unit {
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--text-secondary);
+      margin-left: 2px;
+    }
+
+    .stat-label {
+      font-size: 12px;
+      color: var(--text-secondary);
+      margin-top: 4px;
+      font-weight: 500;
+    }
+
+    /* Recent matches */
+    .recent-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .match-card {
+      padding: 16px 18px;
+    }
+
+    .empty-state {
+      padding: 36px 20px;
+      text-align: center;
+    }
+
+    .empty-icon {
+      font-size: 40px;
+      margin-bottom: 12px;
+      opacity: 0.7;
+    }
+
+    .empty-title {
+      font-size: 15px;
+      font-weight: 600;
+      color: var(--text);
+      margin-bottom: 6px;
+    }
+
+    .empty-desc {
+      font-size: 13px;
+      color: var(--text-secondary);
+      line-height: 1.5;
+    }
+
+    /* Placeholder slots for future match cards */
+    .match-card-slot {
+      display: none; /* 나중에 데이터 있을 때 표시 */
+    }
+
+    /* ── Placeholder Screens ── */
+    .screen-header {
+      margin-bottom: 24px;
+    }
+
+    .screen-header h1 {
+      font-size: 28px;
+      font-weight: 800;
+      letter-spacing: -0.5px;
+      margin-bottom: 4px;
+    }
+
+    .screen-header p {
+      font-size: 14px;
+      color: var(--text-secondary);
+    }
+
+    .placeholder-box {
+      padding: 40px 24px;
+      text-align: center;
+    }
+
+    .placeholder-icon {
+      font-size: 48px;
+      margin-bottom: 16px;
+    }
+
+    .placeholder-title {
+      font-size: 16px;
+      font-weight: 600;
+      margin-bottom: 8px;
+    }
+
+    .placeholder-desc {
+      font-size: 14px;
+      color: var(--text-secondary);
+      line-height: 1.6;
+    }
+
+    /* Screen-specific containers (미리 구조 잡아둠) */
+    .records-container,
+    .stats-container,
+    .cards-container {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .records-filter-bar,
+    .stats-period-bar,
+    .cards-grid {
+      /* 나중에 필터/기간 선택/카드 그리드 채울 자리 */
+      min-height: 0;
+    }
+
+    .records-list,
+    .stats-charts,
+    .cards-collection {
+      /* 나중에 목록/차트/카드 컬렉션 채울 자리 */
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+
+    <!-- Header -->
+    <header class="header">
+      <div class="logo">
+        <div class="logo-icon">⚽</div>
+        <span class="logo-text">Match Bento</span>
+      </div>
+    </header>
+
+    <!-- Tab Bar -->
+    <nav class="tabbar" role="tablist">
+      <button class="tab-btn active" role="tab" aria-selected="true" data-tab="home">
+        <span class="tab-icon">🏠</span>
+        <span>홈</span>
+      </button>
+      <button class="tab-btn" role="tab" aria-selected="false" data-tab="records">
+        <span class="tab-icon">📝</span>
+        <span>기록</span>
+      </button>
+      <button class="tab-btn" role="tab" aria-selected="false" data-tab="stats">
+        <span class="tab-icon">📊</span>
+        <span>스탯</span>
+      </button>
+      <button class="tab-btn" role="tab" aria-selected="false" data-tab="cards">
+        <span class="tab-icon">🃏</span>
+        <span>카드</span>
+      </button>
+    </nav>
+
+    <!-- Screens -->
+    <main class="main">
+
+      <!-- ── 홈 ── -->
+      <section id="screen-home" class="screen active" role="tabpanel">
+
+        <!-- 오늘의 한마디 -->
+        <div class="card quote-card">
+          <div class="quote-emoji" id="quote-emoji">🔥</div>
+          <div class="quote-label">오늘의 한마디</div>
+          <p class="quote-text" id="quote-text">오늘도 풋살 가는 날이다</p>
+        </div>
+
+        <!-- 통계 -->
+        <div class="stats-row">
+          <div class="card stat-card">
+            <div class="stat-value" id="stat-total">0</div>
+            <div class="stat-label">총 경기 수</div>
+          </div>
+          <div class="card stat-card">
+            <div class="stat-value" id="stat-rating">0<span class="unit">점</span></div>
+            <div class="stat-label">평균 평점</div>
+          </div>
+        </div>
+
+        <!-- 최근 경기 -->
+        <div class="section-title">최근 경기</div>
+        <div class="recent-list" id="recent-matches">
+
+          <!-- 빈 상태 -->
+          <div class="card match-card empty-state" id="recent-empty">
+            <div class="empty-icon">🍱</div>
+            <p class="empty-title">아직 기록이 없어요</p>
+            <p class="empty-desc">첫 경기를 기록하면<br>여기에 bentō처럼 깔끔하게 담겨요</p>
+          </div>
+
+          <!-- 나중에 채울 매치 카드 슬롯 3개 -->
+          <div class="match-card-slot card match-card" data-slot="1"></div>
+          <div class="match-card-slot card match-card" data-slot="2"></div>
+          <div class="match-card-slot card match-card" data-slot="3"></div>
+
+        </div>
+      </section>
+
+      <!-- ── 기록 ── -->
+      <section id="screen-records" class="screen" role="tabpanel">
+        <div class="screen-header">
+          <h1>기록</h1>
+          <p>경기별 상세 기록을 관리해요</p>
+        </div>
+        <div class="records-container">
+          <div class="records-filter-bar"><!-- 필터/정렬 UI 자리 --></div>
+          <div class="records-list">
+            <div class="card placeholder-box">
+              <div class="placeholder-icon">📝</div>
+              <p class="placeholder-title">여기에 기록 기능이 들어올 예정입니다</p>
+              <p class="placeholder-desc">경기 날짜, 상대, 스코어, 개인 평점 등<br>매치 기록을 추가하고 관리할 수 있어요</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ── 스탯 ── -->
+      <section id="screen-stats" class="screen" role="tabpanel">
+        <div class="screen-header">
+          <h1>스탯</h1>
+          <p>나의 풋살 데이터를 한눈에</p>
+        </div>
+        <div class="stats-container">
+          <div class="stats-period-bar"><!-- 기간 선택 UI 자리 --></div>
+          <div class="stats-charts">
+            <div class="card placeholder-box">
+              <div class="placeholder-icon">📊</div>
+              <p class="placeholder-title">여기에 스탯 기능이 들어올 예정입니다</p>
+              <p class="placeholder-desc">승률, 득점, 평점 추이 등<br>통계 차트와 분석이 들어올 거예요</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ── 카드 ── -->
+      <section id="screen-cards" class="screen" role="tabpanel">
+        <div class="screen-header">
+          <h1>카드</h1>
+          <p>수집한 매치 카드 컬렉션</p>
+        </div>
+        <div class="cards-container">
+          <div class="cards-grid"><!-- 카드 그리드 자리 --></div>
+          <div class="cards-collection">
+            <div class="card placeholder-box">
+              <div class="placeholder-icon">🃏</div>
+              <p class="placeholder-title">여기에 카드 기능이 들어올 예정입니다</p>
+              <p class="placeholder-desc">경기 기록을 바탕으로<br>나만의 매치 카드를 모아볼 수 있어요</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+    </main>
+  </div>
+
+  <script>
+    /* ── 오늘의 한마디 더미 데이터 ── */
+    const QUOTES = [
+      { emoji: '🔥', text: '오늘도 풋살 가는 날이다' },
+      { emoji: '⚽', text: '패스는 짧게, 텐션은 길게' },
+      { emoji: '🥅', text: '골문 앞에서 멈칫하면 이미 늦었어' },
+      { emoji: '🏃', text: '공보다 먼저 움직이는 게 진짜 실력' },
+      { emoji: '🍱', text: '오늘의 경기도 bentō처럼 깔끔하게' },
+      { emoji: '💪', text: '어제의 나보다 한 골 더 넣자' },
+      { emoji: '🎯', text: '슛은 과감하게, 변명은 짧게' },
+      { emoji: '🧤', text: 'GK도 결국 팀의 일원, 포기 금지' },
+    ];
+
+    function initQuote() {
+      const pick = QUOTES[Math.floor(Math.random() * QUOTES.length)];
+      document.getElementById('quote-emoji').textContent = pick.emoji;
+      document.getElementById('quote-text').textContent = pick.text;
+    }
+
+    /* ── 탭 전환 ── */
+    function switchTab(tabId) {
+      document.querySelectorAll('.tab-btn').forEach(btn => {
+        const isActive = btn.dataset.tab === tabId;
+        btn.classList.toggle('active', isActive);
+        btn.setAttribute('aria-selected', isActive);
+      });
+
+      document.querySelectorAll('.screen').forEach(screen => {
+        screen.classList.toggle('active', screen.id === 'screen-' + tabId);
+      });
+
+      document.querySelector('.main').scrollTop = 0;
+    }
+
+    document.querySelectorAll('.tab-btn').forEach(btn => {
+      btn.addEventListener('click', () => switchTab(btn.dataset.tab));
+    });
+
+    /* ── Init ── */
+    initQuote();
+  </script>
+</body>
+</html>
