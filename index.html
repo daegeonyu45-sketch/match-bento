@@ -513,47 +513,48 @@
 
     .trend-chart { padding: 18px 16px 14px; }
 
-    .trend-bars {
-      display: flex;
-      align-items: flex-end;
-      justify-content: space-between;
-      gap: 6px;
-      height: 100px;
-      margin-top: 12px;
-    }
-
-    .trend-bar-wrap {
-      flex: 1;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 6px;
-      min-width: 0;
-    }
-
-    .trend-bar {
+    .trend-svg {
       width: 100%;
-      max-width: 36px;
-      border-radius: 6px 6px 2px 2px;
-      background: linear-gradient(180deg, var(--accent) 0%, #30d158 100%);
-      min-height: 4px;
+      height: auto;
+      display: block;
+      margin-top: 8px;
     }
 
-    .trend-bar-label {
+    .trend-svg .grid-line {
+      stroke: rgba(0, 0, 0, 0.06);
+      stroke-width: 1;
+    }
+
+    .trend-svg .axis-label {
       font-size: 10px;
-      font-weight: 600;
-      color: var(--text-secondary);
-      text-align: center;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-      max-width: 100%;
+      fill: var(--text-secondary);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
     }
 
-    .trend-bar-value {
-      font-size: 11px;
+    .trend-svg .line-path {
+      fill: none;
+      stroke: var(--accent);
+      stroke-width: 2.5;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+
+    .trend-svg .dot {
+      fill: var(--accent);
+    }
+
+    .trend-svg .dot-ring {
+      fill: #fff;
+      stroke: var(--accent);
+      stroke-width: 2;
+    }
+
+    .trend-svg .point-label {
+      font-size: 10px;
       font-weight: 700;
-      color: var(--accent-dark);
+      fill: var(--accent-dark);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      text-anchor: middle;
     }
 
     /* ── History list ── */
@@ -618,6 +619,217 @@
     .toast.show {
       opacity: 1;
       transform: translateX(-50%) translateY(0);
+    }
+
+    /* ── Cards Tab ── */
+    .card-select-wrap { margin-bottom: 16px; }
+
+    .card-select-field {
+      position: relative;
+      margin-top: 8px;
+    }
+
+    .card-select {
+      width: 100%;
+      padding: 12px 40px 12px 14px;
+      font-size: 15px;
+      font-family: inherit;
+      font-weight: 500;
+      color: var(--text);
+      background: var(--bg);
+      border: 1px solid rgba(0, 0, 0, 0.1);
+      border-radius: var(--radius-sm);
+      cursor: pointer;
+      -webkit-appearance: none;
+      appearance: none;
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+
+    .card-select:focus {
+      outline: none;
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px var(--accent-light);
+    }
+
+    .card-select-arrow {
+      position: absolute;
+      right: 14px;
+      top: 50%;
+      transform: translateY(-50%);
+      pointer-events: none;
+      font-size: 11px;
+      color: var(--text-secondary);
+      line-height: 1;
+    }
+
+    .share-card-scaler {
+      display: flex;
+      justify-content: center;
+      margin: 8px 0 20px;
+    }
+
+    .share-card {
+      width: 360px;
+      height: 640px;
+      background: linear-gradient(165deg, #ffffff 0%, #f9fff9 45%, #ffffff 100%);
+      border-radius: 24px;
+      border: 1px solid var(--border);
+      box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+      padding: 28px 24px 20px;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      position: relative;
+    }
+
+    .share-card-top {
+      text-align: center;
+      margin-bottom: 16px;
+    }
+
+    .share-card-title {
+      font-size: 20px;
+      font-weight: 800;
+      letter-spacing: -0.3px;
+      line-height: 1.3;
+      margin-bottom: 4px;
+    }
+
+    .share-card-date {
+      font-size: 13px;
+      color: var(--text-secondary);
+      font-weight: 500;
+    }
+
+    .share-card-score {
+      text-align: center;
+      margin-bottom: 20px;
+    }
+
+    .share-card-score-inner {
+      display: inline-flex;
+      align-items: center;
+      gap: 12px;
+      font-size: 36px;
+      font-weight: 900;
+      letter-spacing: -1px;
+    }
+
+    .share-card-score .vs {
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--text-secondary);
+    }
+
+    .share-card-score .win { color: var(--accent-dark); }
+    .share-card-score .lose { color: var(--danger); }
+    .share-card-score .draw { color: var(--text-secondary); }
+
+    .share-card-rating {
+      text-align: center;
+      margin-bottom: 24px;
+    }
+
+    .share-card-rating-value {
+      font-size: 72px;
+      font-weight: 900;
+      letter-spacing: -3px;
+      line-height: 1;
+      color: var(--text);
+    }
+
+    .share-card-rating-value .unit {
+      font-size: 22px;
+      font-weight: 700;
+      color: var(--text-secondary);
+    }
+
+    .share-card-rating-label {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--accent-dark);
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      margin-top: 4px;
+    }
+
+    .share-card-body {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      min-height: 0;
+    }
+
+    .share-card-quote {
+      background: rgba(255, 255, 255, 0.85);
+      border-radius: 14px;
+      padding: 14px 16px;
+      border: 1px solid var(--border);
+    }
+
+    .share-card-quote.off {
+      background: linear-gradient(135deg, #fff 0%, #fffbf5 100%);
+      border-left: 3px solid var(--warning);
+    }
+
+    .share-card-quote-label {
+      font-size: 10px;
+      font-weight: 700;
+      color: var(--text-secondary);
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      margin-bottom: 6px;
+    }
+
+    .share-card-quote.off .share-card-quote-label {
+      color: var(--warning);
+    }
+
+    .share-card-quote-text {
+      font-size: 13px;
+      line-height: 1.55;
+      color: var(--text);
+    }
+
+    .share-card-watermark {
+      text-align: center;
+      padding-top: 12px;
+      margin-top: auto;
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--text-secondary);
+      opacity: 0.5;
+      letter-spacing: 0.3px;
+    }
+
+    .share-card-watermark span {
+      color: var(--accent-dark);
+    }
+
+    .btn-save-card {
+      width: 100%;
+      padding: 16px;
+      font-size: 16px;
+      font-weight: 700;
+      font-family: inherit;
+      color: #fff;
+      background: linear-gradient(135deg, #007aff 0%, #0056b3 100%);
+      border: none;
+      border-radius: var(--radius-sm);
+      cursor: pointer;
+      box-shadow: 0 4px 14px rgba(0, 122, 255, 0.3);
+      transition: opacity 0.2s, transform 0.15s;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    .btn-save-card:disabled {
+      opacity: 0.65;
+      cursor: not-allowed;
+    }
+
+    .btn-save-card:not(:disabled):active {
+      transform: scale(0.98);
     }
   </style>
 </head>
@@ -802,18 +1014,9 @@
       <section id="screen-cards" class="screen" role="tabpanel">
         <div class="screen-header">
           <h1>카드</h1>
-          <p>수집한 매치 카드 컬렉션</p>
+          <p>경기 기록을 공유용 카드로</p>
         </div>
-        <div class="cards-container">
-          <div class="cards-grid"></div>
-          <div class="cards-collection">
-            <div class="card placeholder-box">
-              <div class="placeholder-icon">🃏</div>
-              <p class="placeholder-title">여기에 카드 기능이 들어올 예정입니다</p>
-              <p class="placeholder-desc">경기 기록을 바탕으로<br>나만의 매치 카드를 모아볼 수 있어요</p>
-            </div>
-          </div>
-        </div>
+        <div class="cards-container" id="cards-content"></div>
       </section>
 
     </main>
@@ -821,6 +1024,7 @@
 
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
+  <script src="https://unpkg.com/html-to-image@1.11.11/dist/html-to-image.js"></script>
   <script>
     const STORAGE_KEY = 'matchHistory';
 
@@ -1029,6 +1233,7 @@
 
     let selectedExcuse = null;
     let selectedPraise = null;
+    let selectedCardId = null;
     let toastTimer = null;
 
     /* ── Storage ── */
@@ -1211,6 +1416,52 @@
       }).join('');
     }
 
+    function buildTrendLineChart(matches) {
+      if (matches.length === 0) return '';
+
+      const W = 320;
+      const H = 170;
+      const padL = 30;
+      const padR = 14;
+      const padT = 22;
+      const padB = 30;
+      const chartW = W - padL - padR;
+      const chartH = H - padT - padB;
+      const n = matches.length;
+
+      const yTicks = [1, 5, 10];
+      const gridLines = yTicks.map(v => {
+        const y = padT + chartH - ((v - 1) / 9) * chartH;
+        return `
+          <line class="grid-line" x1="${padL}" y1="${y}" x2="${W - padR}" y2="${y}"/>
+          <text class="axis-label" x="${padL - 6}" y="${y + 3}" text-anchor="end">${v}</text>`;
+      }).join('');
+
+      const points = matches.map((m, i) => {
+        const x = padL + (n === 1 ? chartW / 2 : (i / (n - 1)) * chartW);
+        const y = padT + chartH - ((m.rating - 1) / 9) * chartH;
+        return { x, y, rating: m.rating, label: formatShortDate(m.date) };
+      });
+
+      const linePath = n > 1
+        ? `<polyline class="line-path" points="${points.map(p => `${p.x},${p.y}`).join(' ')}"/>`
+        : '';
+
+      const dots = points.map(p => `
+        <circle class="dot-ring" cx="${p.x}" cy="${p.y}" r="5"/>
+        <circle class="dot" cx="${p.x}" cy="${p.y}" r="3"/>
+        <text class="point-label" x="${p.x}" y="${p.y - 10}">${p.rating.toFixed(1)}</text>
+        <text class="axis-label" x="${p.x}" y="${H - 6}" text-anchor="middle">${p.label}</text>
+      `).join('');
+
+      return `
+        <svg class="trend-svg" viewBox="0 0 ${W} ${H}" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+          ${gridLines}
+          ${linePath}
+          ${dots}
+        </svg>`;
+    }
+
     function renderStatsDashboard() {
       const list = sortMatches(getMatchHistory());
       const container = document.getElementById('stats-dashboard');
@@ -1240,17 +1491,7 @@
       const trendHtml = recent5.length > 0
         ? `<div class="card trend-chart">
             <div class="stats-box-label">최근 ${recent5.length}경기 추이</div>
-            <div class="trend-bars">
-              ${recent5.map(m => {
-                const h = Math.max(4, (m.rating / 10) * 100);
-                return `
-                  <div class="trend-bar-wrap">
-                    <div class="trend-bar-value">${m.rating.toFixed(1)}</div>
-                    <div class="trend-bar" style="height:${h}%"></div>
-                    <div class="trend-bar-label">${formatShortDate(m.date)}</div>
-                  </div>`;
-              }).join('')}
-            </div>
+            ${buildTrendLineChart(recent5)}
           </div>`
         : '';
 
@@ -1359,6 +1600,134 @@
       renderHome();
       renderStatsDashboard();
       renderHistoryList();
+      renderCards();
+    }
+
+    /* ── Cards Tab ── */
+    function buildShareCardHtml(match) {
+      const cls = getScoreClass(match.ourScore, match.oppScore);
+      const ratingHtml = match.rating != null
+        ? `${match.rating.toFixed(1)}<span class="unit">점</span>`
+        : '—';
+      const official = match.analysis?.official || match.oneLiner || '경기 기록';
+      const offRecord = match.analysis?.offRecord || '오프더레코드 분석 없음';
+
+      return `
+        <div class="share-card" id="share-card">
+          <div class="share-card-top">
+            <div class="share-card-title">${escapeHtml(match.title)}</div>
+            <div class="share-card-date">${formatDate(match.date)} · ${escapeHtml(match.position)}</div>
+          </div>
+          <div class="share-card-score">
+            <div class="share-card-score-inner">
+              <span class="${cls}">${match.ourScore}</span>
+              <span class="vs">VS</span>
+              <span class="${cls === 'win' ? 'lose' : cls === 'lose' ? 'win' : 'draw'}">${match.oppScore}</span>
+            </div>
+          </div>
+          <div class="share-card-rating">
+            <div class="share-card-rating-value">${ratingHtml}</div>
+            <div class="share-card-rating-label">Match Rating</div>
+          </div>
+          <div class="share-card-body">
+            <div class="share-card-quote">
+              <div class="share-card-quote-label">📰 공식 총평</div>
+              <p class="share-card-quote-text">${escapeHtml(official)}</p>
+            </div>
+            <div class="share-card-quote off">
+              <div class="share-card-quote-label">🤫 오프더레코드</div>
+              <p class="share-card-quote-text">${escapeHtml(offRecord)}</p>
+            </div>
+          </div>
+          <div class="share-card-watermark">⚽ <span>Match Bento</span></div>
+        </div>`;
+    }
+
+    function renderShareCard(match) {
+      const scaler = document.getElementById('share-card-scaler');
+      if (!scaler || !match) return;
+      scaler.innerHTML = buildShareCardHtml(match);
+    }
+
+    function renderCards() {
+      const container = document.getElementById('cards-content');
+      const list = sortMatches(getMatchHistory());
+
+      if (list.length === 0) {
+        selectedCardId = null;
+        container.innerHTML = `
+          <div class="card placeholder-box">
+            <div class="placeholder-icon">🃏</div>
+            <p class="placeholder-title">아직 저장된 경기가 없어요</p>
+            <p class="placeholder-desc">먼저 경기를 기록해주세요</p>
+          </div>`;
+        return;
+      }
+
+      if (!selectedCardId || !list.find(m => m.id === selectedCardId)) {
+        selectedCardId = list[0].id;
+      }
+
+      const selected = list.find(m => m.id === selectedCardId);
+
+      container.innerHTML = `
+        <div class="card-select-wrap">
+          <label class="form-label" for="card-match-select">경기 선택</label>
+          <div class="card-select-field">
+            <select id="card-match-select" class="card-select">
+              ${list.map(m => `
+                <option value="${m.id}" ${m.id === selectedCardId ? 'selected' : ''}>
+                  ${escapeHtml(m.title)} (${formatDate(m.date)})
+                </option>`).join('')}
+            </select>
+            <span class="card-select-arrow" aria-hidden="true">▾</span>
+          </div>
+        </div>
+        <div class="share-card-scaler" id="share-card-scaler"></div>
+        <button type="button" class="btn-save-card" id="btn-save-card">이미지로 저장</button>
+      `;
+
+      renderShareCard(selected);
+
+      document.getElementById('card-match-select').addEventListener('change', (e) => {
+        selectedCardId = e.target.value;
+        renderShareCard(list.find(m => m.id === selectedCardId));
+      });
+
+      document.getElementById('btn-save-card').addEventListener('click', saveCardAsPng);
+    }
+
+    async function saveCardAsPng() {
+      const card = document.getElementById('share-card');
+      const btn = document.getElementById('btn-save-card');
+      const list = sortMatches(getMatchHistory());
+      const match = list.find(m => m.id === selectedCardId);
+
+      if (!card || !match || typeof htmlToImage === 'undefined') {
+        showToast('저장할 수 없어요');
+        return;
+      }
+
+      btn.disabled = true;
+      btn.textContent = '저장 중...';
+
+      try {
+        const dataUrl = await htmlToImage.toPng(card, {
+          pixelRatio: 2,
+          cacheBust: true,
+          backgroundColor: '#ffffff',
+        });
+        const link = document.createElement('a');
+        link.download = `matchbento_${match.date}.png`;
+        link.href = dataUrl;
+        link.click();
+        showToast('이미지가 저장됐어요 ✓');
+      } catch {
+        showToast('저장에 실패했어요');
+      } finally {
+        btn.disabled = false;
+        btn.textContent = '이미지로 저장';
+      }
     }
 
     /* ── Toast ── */
