@@ -352,6 +352,23 @@
       color: #0066d6;
     }
 
+    .chip-btn.chip-disabled {
+      opacity: 0.4;
+      cursor: not-allowed;
+      pointer-events: none;
+    }
+
+    .chip-btn.chip-disabled:active {
+      transform: none;
+    }
+
+    .chip-hint {
+      font-size: 11px;
+      font-weight: 500;
+      color: var(--text-secondary);
+      margin-left: 4px;
+    }
+
     .slider-group { display: flex; flex-direction: column; gap: 14px; }
     .slider-item { display: flex; flex-direction: column; gap: 6px; }
     .slider-header { display: flex; justify-content: space-between; align-items: center; }
@@ -933,7 +950,7 @@
 
             <div class="card form-card">
               <div class="form-group">
-                <span class="form-label">핑계 선택</span>
+                <span class="form-label">핑계 선택<span class="chip-hint">최대 2개</span></span>
                 <div class="chip-group" id="excuse-chips">
                   <button type="button" class="chip-btn" data-excuse="어제 잠을 못 잤다">😴 어제 잠을 못 잤다</button>
                   <button type="button" class="chip-btn" data-excuse="신발이 안 맞았다">👟 신발이 안 맞았다</button>
@@ -944,7 +961,7 @@
                 </div>
               </div>
               <div class="form-group">
-                <span class="form-label">칭찬 선택</span>
+                <span class="form-label">칭찬 선택<span class="chip-hint">최대 2개</span></span>
                 <div class="chip-group" id="praise-chips">
                   <button type="button" class="chip-btn chip-praise" data-praise="패스가 예술이었다">🎨 패스가 예술이었다</button>
                   <button type="button" class="chip-btn chip-praise" data-praise="수비가 철벽이었다">🧱 수비가 철벽이었다</button>
@@ -1231,8 +1248,10 @@
 
     const STAT_LABELS = { activity: '활동량', pass: '패스', shot: '슈팅', defense: '수비' };
 
-    let selectedExcuse = null;
-    let selectedPraise = null;
+    const MAX_CHIP_SELECT = 2;
+
+    let selectedExcuses = [];
+    let selectedPraises = [];
     let selectedCardId = null;
     let toastTimer = null;
 
@@ -1274,22 +1293,37 @@
     }
 
     /* ── Rating & Analysis ── */
-    function calculateRating(stats, ourScore, oppScore, excuse, praise) {
+    function normalizeChipList(val) {
+      if (!val) return [];
+      if (Array.isArray(val)) return val;
+      return [val];
+    }
+
+    function formatChipList(items, suffix) {
+      if (items.length === 0) return '';
+      const tag = suffix ? ` ${suffix}` : '';
+      if (items.length === 1) return `"${items[0]}"${tag}`;
+      return `"${items[0]}"${tag}랑 "${items[1]}"${tag}`;
+    }
+
+    function calculateRating(stats, ourScore, oppScore, excuses, praises) {
+      const excuseList = normalizeChipList(excuses);
+      const praiseList = normalizeChipList(praises);
       const avg = (stats.activity + stats.pass + stats.shot + stats.defense) / 4;
       let winBonus = 0;
       if (ourScore > oppScore) winBonus = 0.5;
       else if (ourScore < oppScore) winBonus = -0.5;
       let bonus = winBonus;
-      if (excuse) bonus -= 0.3;
-      if (praise) bonus += 0.3;
+      bonus -= excuseList.length * 0.2;
+      bonus += praiseList.length * 0.2;
       let rating = avg + bonus;
       rating = Math.max(1.0, Math.min(10.0, rating));
       return Math.round(rating * 10) / 10;
     }
 
     function getReviewCategory(record) {
-      const hasExcuse = !!record.excuse;
-      const hasPraise = !!record.praise;
+      const hasExcuse = normalizeChipList(record.excuse).length > 0;
+      const hasPraise = normalizeChipList(record.praise).length > 0;
       if (hasExcuse && hasPraise) return 'both';
       if (hasPraise) return 'praise';
       if (hasExcuse) return 'excuse';
@@ -1326,10 +1360,12 @@
       const tier = getRatingTier(rating);
       const weakest = findWeakestStat(record.stats);
       const improvement = pickRandom(IMPROVEMENT_TIPS[weakest]);
+      const excuses = normalizeChipList(record.excuse);
+      const praises = normalizeChipList(record.praise);
       const vars = {
         position: record.position,
-        excuse: record.excuse || '',
-        praise: record.praise || '',
+        excuse: formatChipList(excuses, '핑계'),
+        praise: formatChipList(praises),
         oneLiner: record.oneLiner,
         rating: rating.toFixed(1),
         improvement: improvement.split('.')[0],
@@ -1483,7 +1519,9 @@
         : null;
       const excuseCounts = {};
       list.forEach(m => {
-        if (m.excuse) excuseCounts[m.excuse] = (excuseCounts[m.excuse] || 0) + 1;
+        normalizeChipList(m.excuse).forEach(exc => {
+          excuseCounts[exc] = (excuseCounts[exc] || 0) + 1;
+        });
       });
       const topExcuse = Object.entries(excuseCounts).sort((a, b) => b[1] - a[1])[0];
       const recent5 = rated.slice(0, 5).reverse();
@@ -1531,11 +1569,13 @@
 
       container.innerHTML = list.map(m => {
         const ratingText = m.rating != null ? ` · ${m.rating.toFixed(1)}점` : '';
-        const excuseLine = m.excuse
-          ? `<div class="history-item-excuse">"${escapeHtml(m.excuse)}"</div>`
+        const excuses = normalizeChipList(m.excuse);
+        const praises = normalizeChipList(m.praise);
+        const excuseLine = excuses.length
+          ? `<div class="history-item-excuse">"${escapeHtml(excuses.join('", "'))}"</div>`
           : '';
-        const praiseLine = m.praise
-          ? `<div class="history-item-praise">👍 "${escapeHtml(m.praise)}"</div>`
+        const praiseLine = praises.length
+          ? `<div class="history-item-praise">👍 "${escapeHtml(praises.join('", "'))}"</div>`
           : '';
         return `
         <div class="card history-item" data-id="${m.id}">
@@ -1753,38 +1793,51 @@
       });
     }
 
-    function initChipGroup(groupId, dataKey, onSelect) {
+    function syncChipGroupUI(groupId, dataKey, selectedArr) {
+      const group = document.getElementById(groupId);
+      const atMax = selectedArr.length >= MAX_CHIP_SELECT;
+      group.querySelectorAll('.chip-btn').forEach(btn => {
+        const val = btn.dataset[dataKey];
+        const isSelected = selectedArr.includes(val);
+        btn.classList.toggle('selected', isSelected);
+        btn.classList.toggle('chip-disabled', atMax && !isSelected);
+      });
+    }
+
+    function initMultiChipGroup(groupId, dataKey, selectedArr) {
       const group = document.getElementById(groupId);
       group.querySelectorAll('.chip-btn').forEach(btn => {
         btn.addEventListener('click', () => {
-          const value = btn.dataset[dataKey];
-          const wasSelected = btn.classList.contains('selected');
-          group.querySelectorAll('.chip-btn').forEach(b => b.classList.remove('selected'));
-          if (wasSelected) {
-            onSelect(null);
+          const val = btn.dataset[dataKey];
+          const idx = selectedArr.indexOf(val);
+          if (idx >= 0) {
+            selectedArr.splice(idx, 1);
+          } else if (selectedArr.length < MAX_CHIP_SELECT) {
+            selectedArr.push(val);
           } else {
-            btn.classList.add('selected');
-            onSelect(value);
+            showToast('최대 2개까지 선택할 수 있어요');
+            return;
           }
+          syncChipGroupUI(groupId, dataKey, selectedArr);
         });
       });
     }
 
     function initExcuseChips() {
-      initChipGroup('excuse-chips', 'excuse', (val) => { selectedExcuse = val; });
+      initMultiChipGroup('excuse-chips', 'excuse', selectedExcuses);
     }
 
     function initPraiseChips() {
-      initChipGroup('praise-chips', 'praise', (val) => { selectedPraise = val; });
+      initMultiChipGroup('praise-chips', 'praise', selectedPraises);
     }
 
     function resetForm() {
       const form = document.getElementById('match-form');
       form.reset();
-      selectedExcuse = null;
-      selectedPraise = null;
-      document.getElementById('excuse-chips').querySelectorAll('.chip-btn').forEach(b => b.classList.remove('selected'));
-      document.getElementById('praise-chips').querySelectorAll('.chip-btn').forEach(b => b.classList.remove('selected'));
+      selectedExcuses.length = 0;
+      selectedPraises.length = 0;
+      syncChipGroupUI('excuse-chips', 'excuse', selectedExcuses);
+      syncChipGroupUI('praise-chips', 'praise', selectedPraises);
       ['activity', 'pass', 'shot', 'defense'].forEach(key => {
         document.getElementById('val-' + key).textContent = '5';
       });
@@ -1808,8 +1861,8 @@
       };
       const ourScore = parseInt(form.ourScore.value, 10);
       const oppScore = parseInt(form.oppScore.value, 10);
-      const excuse = selectedExcuse || null;
-      const praise = selectedPraise || null;
+      const excuse = selectedExcuses.length ? [...selectedExcuses] : null;
+      const praise = selectedPraises.length ? [...selectedPraises] : null;
       const rating = calculateRating(stats, ourScore, oppScore, excuse, praise);
 
       const record = {
